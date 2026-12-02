@@ -17,6 +17,11 @@ jobs:
           git status --short
       - run: make
       - run: ./v version
+      - name: debug flags
+        run: |
+          ./v -race -showcc -o /tmp/t vlib/net/tcp_read_write_race_test.v 2>&1 | grep -o 'fsanitize=[a-z]*' | sort -u
+          /tmp/t 2>&1 | tail -30
+          echo exit=$?
       - name: race detector
         run: ./v -race -silent test vlib/net/tcp_read_write_race_test.v
       - name: fmt check
