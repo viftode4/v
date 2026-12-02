@@ -9,11 +9,11 @@ jobs:
         fix: [with, without]
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 3 }
       - name: baseline (restore upstream sources, keep the new test)
         if: matrix.fix == 'without'
         run: |
-          git fetch --depth 1 https://github.com/vlang/v d0e2d4a0dafd1e97684bdfebfff9b6a583847c1f
-          git checkout FETCH_HEAD -- vlib/net/websocket/utils.v vlib/net/websocket/websocket_client.v vlib/net/websocket/websocket_server.v
+          git checkout HEAD~2 -- vlib/net/websocket/utils.v vlib/net/websocket/websocket_client.v vlib/net/websocket/websocket_server.v
           git status --short
       - run: make
       - run: ./v version
