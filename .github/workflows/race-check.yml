@@ -2,7 +2,7 @@ name: race-check
 on: [push, workflow_dispatch]
 jobs:
   race:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
       matrix:
@@ -15,13 +15,9 @@ jobs:
           git fetch --depth 1 https://github.com/vlang/v d0e2d4a0dafd1e97684bdfebfff9b6a583847c1f
           git checkout FETCH_HEAD -- vlib/net/tcp.c.v
           git status --short
+      - run: sudo sysctl vm.mmap_rnd_bits=28 || true
       - run: make
       - run: ./v version
-      - name: debug
-        run: |
-          ./v -cc clang -race -showcc -o /tmp/t vlib/net/tcp_read_write_race_test.v 2>&1 | grep -o 'clang.*' | cut -c1-400
-          for i in 1 2 3; do /tmp/t > /tmp/o.txt 2>&1; echo exit=$?; head -c 2500 /tmp/o.txt; done
-          nm /tmp/t | grep -c tsan
       - name: race detector
         run: ./v -cc clang -race -silent test vlib/net/tcp_read_write_race_test.v
       - name: fmt check
