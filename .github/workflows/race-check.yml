@@ -1,0 +1,28 @@
+name: race-check
+on: [push, workflow_dispatch]
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fix: [with, without]
+    steps:
+      - uses: actions/checkout@v4
+      - name: baseline (restore upstream sources, keep the new test)
+        if: matrix.fix == 'without'
+        run: |
+          git fetch --depth 1 https://github.com/vlang/v d0e2d4a0dafd1e97684bdfebfff9b6a583847c1f
+          git checkout FETCH_HEAD -- vlib/net/tcp.c.v
+          git status --short
+      - run: make
+      - run: ./v version
+      - name: race detector
+        run: ./v -race -silent test vlib/net/tcp_read_write_race_test.v
+      - name: fmt check
+        if: matrix.fix == 'with'
+        run: ./v fmt -verify vlib/net/tcp.c.v vlib/net/tcp_read_write_race_test.v
+      - name: regular (non-race) run of the module tests
+        if: matrix.fix == 'with'
+        continue-on-error: true
+        run: ./v -silent test vlib/net/tcp_test.v vlib/net/tcp_last_write_sent_test.v vlib/net/tcp_simple_client_server_test.v vlib/net/tcp_read_timeout_test.c.v vlib/net/tcp_non_blocking_test.v vlib/net/websocket
