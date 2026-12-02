@@ -17,6 +17,11 @@ jobs:
           git status --short
       - run: make
       - run: ./v version
+      - name: debug
+        run: |
+          ./v -cc clang -race -showcc -o /tmp/t vlib/net/tcp_read_write_race_test.v 2>&1 | grep -o 'clang.*' | cut -c1-400
+          for i in 1 2 3; do /tmp/t > /tmp/o.txt 2>&1; echo exit=$?; head -c 2500 /tmp/o.txt; done
+          nm /tmp/t | grep -c tsan
       - name: race detector
         run: ./v -cc clang -race -silent test vlib/net/tcp_read_write_race_test.v
       - name: fmt check
