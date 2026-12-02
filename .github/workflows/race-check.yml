@@ -17,14 +17,8 @@ jobs:
           git status --short
       - run: make
       - run: ./v version
-      - name: debug flags
-        run: |
-          ./v -race -o /tmp/t.c vlib/net/tcp_read_write_race_test.v
-          grep -n "net__TcpConn__read(\|net__TcpConn__read_ptr(\|net__TcpConn__write_ptr(" /tmp/t.c | head -20
-          ./v -race -o /tmp/t vlib/net/tcp_read_write_race_test.v
-          for i in 1 2 3; do /tmp/t > /tmp/o.txt 2>&1; echo exit=$?; head -c 1500 /tmp/o.txt; done
       - name: race detector
-        run: ./v -race -silent test vlib/net/tcp_read_write_race_test.v
+        run: ./v -cc clang -race -silent test vlib/net/tcp_read_write_race_test.v
       - name: fmt check
         if: matrix.fix == 'with'
         run: ./v fmt -verify vlib/net/tcp.c.v vlib/net/tcp_read_write_race_test.v
